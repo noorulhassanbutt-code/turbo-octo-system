@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AnatomyVibe — Explore the Human System</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+<style>
+  :root{
+    --bg: #0b0f19;
+    --bg-raised: #10182b;
+    --panel: rgba(17, 24, 41, 0.55);
+    --panel-border: rgba(255,255,255,0.08);
+
+    --cardio: #ff007f;      /* pink/red - cardiovascular / muscular */
+    --cardio-glow: rgba(255,0,127,0.45);
+    --skeletal: #7f00ff;    /* purple/violet - skeletal / nervous */
+    --skeletal-glow: rgba(127,0,255,0.45);
+    --resp: #00f0ff;        /* cyan/teal - respiratory / cellular */
+    --resp-glow: rgba(0,240,255,0.4);
+
+    --text-hi: #eef1fb;
+    --text-mid: #a7b0c8;
+    --text-low: #5c6484;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text-hi);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ---------- Ambient background grid + glow ---------- */
+  .bg-grid{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 40%, transparent 90%);
+    pointer-events: none;
+  }
+  .bg-glow{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(600px circle at 15% 10%, var(--cardio-glow), transparent 60%),
+      radial-gradient(700px circle at 85% 25%, var(--skeletal-glow), transparent 60%),
+      radial-gradient(650px circle at 50% 90%, var(--resp-glow), transparent 60%);
+    opacity: 0.35;
+    filter: blur(10px);
+  }
+
+  ::selection{ background: var(--cardio); color: #fff; }
+
+  a{ color: inherit; text-decoration: none; }
+
+  /* ---------- Nav ---------- */
+  header.nav{
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 6vw;
+    background: rgba(11,15,25,0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .logo{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.02em;
+  }
+  .logo .pulse-dot{
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--cardio);
+    box-shadow: 0 0 0 0 var(--cardio-glow);
+    animation: pulseDot 1.8s infinite;
+  }
+  @keyframes pulseDot{
+    0%{ box-shadow: 0 0 0 0 var(--cardio-glow); }
+    70%{ box-shadow: 0 0 0 10px rgba(255,0,127,0); }
+    100%{ box-shadow: 0 0 0 0 rgba(255,0,127,0); }
+  }
+  nav.links{
+    display: flex;
+    gap: 34px;
+    font-size: 0.92rem;
+    color: var(--text-mid);
+  }
+  nav.links a{ position: relative; transition: color .25s; }
+  nav.links a:hover{ color: var(--text-hi); }
+  nav.links a::after{
+    content:'';
+    position:absolute; left:0; bottom:-6px;
+    width:0; height:2px;
+    background: linear-gradient(90deg, var(--cardio), var(--skeletal), var(--resp));
+    transition: width .3s ease;
+  }
+  nav.links a:hover::after{ width: 100%; }
+  .nav-3d-link{ display:flex; align-items:center; gap:7px; }
+  .nav-3d-link i{ font-size: 0.85rem; color: var(--resp); }
+
+  .nav-cta{
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--cardio), var(--skeletal));
+    box-shadow: 0 0 22px var(--cardio-glow);
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .nav-cta:hover{ transform: translateY(-2px) scale(1.04); }
+
+  .menu-toggle{ display:none; font-size: 1.4rem; background:none; border:none; color:var(--text-hi); }
+
+  /* ---------- Section shell ---------- */
+  section{
+    position: relative;
+    z-index: 1;
+    padding: 8vw 6vw;
+  }
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--resp);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .eyebrow::before{
+    content:'';
+    width: 26px; height: 1px;
+    background: var(--resp);
+  }
+  .section-title{
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+    font-weight: 600;
+    max-width: 720px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+  }
+  .section-sub{
+    color: var(--text-mid);
+    max-width: 560px;
+    line-height: 1.6;
+    font-size: 1rem;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height: 92vh;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 40px;
+    padding-top: 6vw;
+  }
+  .hero-eyebrow{
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.24em;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    margin-bottom: 22px;
+    display:flex; align-items:center; gap: 10px;
+  }
+  .hero-eyebrow .rx{ color: var(--cardio); font-size: 1rem; }
+
+  .hero h1{
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+    line-height: 1.04;
+    font-weight: 700;
+    margin: 0 0 24px;
+    letter-spacing: -0.01em;
+  }
+  .grad-cardio{ background: linear-gradient(90deg, var(--cardio), #ff5fa8); -webkit-background-clip: text; background-clip:text; color: transparent; }
+  .grad-skeletal{ background: linear-gradient(90deg, var(--skeletal), #b26bff); -webkit-background-clip: text; background-clip:text; color: transparent; }
+  .grad-resp{ background: linear-gradient(90deg, var(--resp), #7bf3ff); -webkit-background-clip: text; background-clip:text; color: transparent; }
+
+  .hero p.lede{
+    color: var(--text-mid);
+    font-size: 1.08rem;
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 36px;
+  }
+
+  .hero-ctas{ display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 46px; }
+  .btn{
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform .38s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease, background .3s;
+  }
+  .btn-primary{
+    background: linear-gradient(135deg, var(--cardio), #b3007a 70%);
+    box-shadow: 0 8px 30px -8px var(--cardio-glow);
+  }
+  .btn-primary:hover{ transform: translateY(-3px) scale(1.035); box-shadow: 0 14px 38px -6px var(--cardio-glow); }
+  .btn-ghost{
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--panel-border);
+    color: var(--text-hi);
+    backdrop-filter: blur(6px);
+  }
+  .btn-ghost:hover{ transform: translateY(-3px) scale(1.035); border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.06); }
+
+  .hero-stats{ display: flex; gap: 44px; }
+  .stat b{
+    display:block;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    background: linear-gradient(90deg, var(--resp), var(--skeletal));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stat span{ font-size: 0.8rem; color: var(--text-mid); }
+
+  /* Heart graphic */
+  .heart-stage{
+    position: relative;
+    height: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .heart-ring{
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(255,0,127,0.25);
+    animation: spin 26s linear infinite;
+  }
+  .heart-ring.r1{ width: 380px; height: 380px; }
+  .heart-ring.r2{ width: 460px; height: 460px; border-color: rgba(127,0,255,0.2); animation-direction: reverse; animation-duration: 34s; }
+  @keyframes spin{ from{ transform: rotate(0deg);} to{ transform: rotate(360deg);} }
+
+  .heart-orbit-dot{
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--resp);
+    box-shadow: 0 0 14px var(--resp);
+    top: 50%; left: 50%;
+    transform-origin: 0 0;
+    animation: orbit 8s linear infinite;
+  }
+  @keyframes orbit{
+    from{ transform: rotate(0deg) translateX(230px) rotate(0deg); }
+    to{ transform: rotate(360deg) translateX(230px) rotate(-360deg); }
+  }
+
+  .heart{
+    position: relative;
+    width: 160px;
+    height: 160px;
+    transform: rotate(-45deg);
+    animation: heartbeat 1.15s ease-in-out infinite;
+    filter: drop-shadow(0 0 40px var(--cardio-glow));
+  }
+  .heart::before, .heart::after{
+    content:'';
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    background: linear-gradient(135deg, var(--cardio), #ff5fa8 60%, #ffb3d6);
+    border-radius: 50%;
+  }
+  .heart::before{ left: -80px; top: 0; }
+  .heart::after{ top: -80px; left: 0; }
+  @keyframes heartbeat{
+    0%, 100%{ transform: rotate(-45deg) scale(1); }
+    15%{ transform: rotate(-45deg) scale(1.12); }
+    30%{ transform: rotate(-45deg) scale(0.96); }
+    45%{ transform: rotate(-45deg) scale(1.08); }
+    60%{ transform: rotate(-45deg) scale(1); }
+  }
+
+  .pulse-line{
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 46px;
+    opacity: 0.85;
+  }
+  .pulse-line svg{ width: 100%; height: 100%; }
+  .pulse-line path{
+    stroke: var(--resp);
+    stroke-width: 2;
+    fill: none;
+    stroke-dasharray: 480;
+    stroke-dashoffset: 480;
+    animation: draw 2.6s ease-in-out infinite;
+    filter: drop-shadow(0 0 6px var(--resp));
+  }
+  @keyframes draw{
+    0%{ stroke-dashoffset: 480; }
+    45%{ stroke-dashoffset: 0; }
+    100%{ stroke-dashoffset: -480; }
+  }
+
+  .float-chip{
+    position: absolute;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(10px);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-mid);
+    animation: floaty 5s ease-in-out infinite;
+  }
+  .float-chip i{ margin-right: 6px; }
+  .chip-1{ top: 6%; left: 4%; animation-delay: .2s; color: var(--skeletal); border-color: rgba(127,0,255,0.3);}
+  .chip-2{ bottom: 10%; right: 0%; animation-delay: 1.2s; color: var(--resp); border-color: rgba(0,240,255,0.3);}
+  .chip-3{ top: 46%; right: -2%; animation-delay: 2s; color: var(--cardio); border-color: rgba(255,0,127,0.3);}
+  @keyframes floaty{
+    0%,100%{ transform: translateY(0px); }
+    50%{ transform: translateY(-14px); }
+  }
+
+  /* ---------- Systems Dashboard ---------- */
+  .systems-head{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 50px;
+  }
+  .grid-systems{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+  }
+  .sys-card{
+    position: relative;
+    padding: 0 0 26px;
+    border-radius: 20px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .5s cubic-bezier(.34,1.56,.64,1), border-color .35s, box-shadow .45s;
+  }
+  .sys-card:focus-visible{ outline: 2px solid var(--resp); outline-offset: 3px; }
+
+  .sys-media{
+    position: relative;
+    height: 168px;
+    overflow: hidden;
+  }
+  .sys-media img{
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.35) contrast(1.05) brightness(0.85);
+    transition: transform .8s cubic-bezier(.16,1,.3,1), filter .5s ease;
+  }
+  .sys-card:hover .sys-media img{ transform: scale(1.09); filter: grayscale(0.05) contrast(1.1) brightness(0.95); }
+  .sys-media::after{
+    content:'';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(11,15,25,0.05) 0%, var(--panel) 92%),
+                linear-gradient(0deg, var(--glow), transparent 55%);
+    opacity: 0.9;
+  }
+  .sys-body{ padding: 22px 26px 0; }
+  .sys-card::before{
+    content:'';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(280px circle at 30% 0%, var(--glow), transparent 65%);
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity .4s;
+  }
+  .sys-card:hover{
+    transform: scale(1.035) translateY(-6px);
+  }
+  .sys-card.c-cardio{ --glow: var(--cardio-glow); }
+  .sys-card.c-skeletal{ --glow: var(--skeletal-glow); }
+  .sys-card.c-resp{ --glow: var(--resp-glow); }
+  .sys-card.c-cardio:hover{ border-color: rgba(255,0,127,0.5); box-shadow: 0 20px 50px -20px var(--cardio-glow); }
+  .sys-card.c-skeletal:hover{ border-color: rgba(127,0,255,0.5); box-shadow: 0 20px 50px -20px var(--skeletal-glow); }
+  .sys-card.c-resp:hover{ border-color: rgba(0,240,255,0.5); box-shadow: 0 20px 50px -20px var(--resp-glow); }
+
+  .sys-icon{
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-top: -46px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 10px 24px -8px rgba(0,0,0,0.5);
+  }
+  .c-cardio .sys-icon{ background: rgba(20,10,18,0.75); backdrop-filter: blur(8px); color: var(--cardio); }
+  .c-skeletal .sys-icon{ background: rgba(16,10,26,0.75); backdrop-filter: blur(8px); color: var(--skeletal); }
+  .c-resp .sys-icon{ background: rgba(8,20,24,0.75); backdrop-filter: blur(8px); color: var(--resp); }
+
+  .sys-card h3{
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    margin: 0 0 10px;
+    position: relative; z-index: 1;
+  }
+  .sys-card p{
+    color: var(--text-mid);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 0 0 20px;
+    position: relative; z-index: 1;
+  }
+  .sys-meta{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-low);
+    border-top: 1px solid var(--panel-border);
+    padding-top: 16px;
+    position: relative; z-index: 1;
+  }
+  .sys-meta .explore{
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-hi);
+    font-weight: 600;
+    transition: gap .3s;
+  }
+  .sys-card:hover .sys-meta .explore{ gap: 10px; }
+
+  /* ---------- Team ---------- */
+  .grid-team{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 26px;
+  }
+  .fact-card{
+    position: relative;
+    padding: 28px 24px;
+    border-radius: 20px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px);
+    overflow: hidden;
+    transition: transform .5s cubic-bezier(.34,1.56,.64,1), box-shadow .45s, border-color .4s;
+  }
+  .fact-card::before{
+    content:'';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(260px circle at 100% 0%, var(--fc-glow), transparent 65%);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .fact-card:hover{
+    transform: scale(1.035) translateY(-6px);
+    border-color: var(--fc);
+    box-shadow: 0 20px 50px -22px var(--fc-glow);
+  }
+  .fact-icon{
+    width: 50px; height: 50px;
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 18px;
+    background: color-mix(in srgb, var(--fc) 14%, transparent);
+    color: var(--fc);
+    position: relative; z-index: 1;
+  }
+  .fact-tag{
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fc);
+    margin-bottom: 10px;
+    position: relative; z-index: 1;
+  }
+  .fact-card h4{
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    margin: 0 0 10px;
+    position: relative; z-index: 1;
+  }
+  .fact-card p{
+    color: var(--text-mid);
+    font-size: 0.87rem;
+    line-height: 1.65;
+    margin: 0;
+    position: relative; z-index: 1;
+  }
+
+  /* ---------- Gallery / Visual Atlas ---------- */
+  .grid-gallery{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 130px;
+    gap: 18px;
+  }
+  .gallery-card{
+    position: relative;
+    grid-column: span 2;
+    grid-row: span 2;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--panel-border);
+    cursor: default;
+  }
+  .gallery-card.gallery-tall{ grid-row: span 3; }
+  .gallery-card img{
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.3) contrast(1.05) brightness(0.75);
+    transition: transform 1s cubic-bezier(.16,1,.3,1), filter .6s ease;
+  }
+  .gallery-card:hover img{ transform: scale(1.08); filter: grayscale(0.05) contrast(1.1) brightness(0.9); }
+  .gallery-card::after{
+    content:'';
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(6,8,14,0.92) 0%, rgba(6,8,14,0.35) 55%, transparent 85%);
+  }
+  .gallery-card::before{
+    content:'';
+    position: absolute; inset: 0;
+    background: radial-gradient(320px circle at 20% 100%, var(--gc-glow), transparent 70%);
+    opacity: 0.55;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .gallery-caption{
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    z-index: 2;
+    padding: 22px;
+    transform: translateY(8px);
+    transition: transform .5s cubic-bezier(.16,1,.3,1);
+  }
+  .gallery-card:hover .gallery-caption{ transform: translateY(0); }
+  .gallery-tag{
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gc);
+    margin-bottom: 8px;
+  }
+  .gallery-caption h4{
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    margin: 0 0 6px;
+    color: #fff;
+  }
+  .gallery-caption p{
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--text-mid);
+    margin: 0;
+    max-width: 320px;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity .4s ease .1s, max-height .4s ease;
+  }
+  .gallery-card:hover .gallery-caption p{ opacity: 1; max-height: 100px; }
+
+  @media (max-width: 920px){
+    .grid-gallery{ grid-template-columns: repeat(2, 1fr); }
+    .gallery-card{ grid-column: span 2; grid-row: span 2 !important; }
+  }
+
+  /* ---------- Research Feed / News ---------- */
+  .grid-news{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 26px;
+  }
+  .news-card{
+    border-radius: 20px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px);
+    overflow: hidden;
+    transition: transform .5s cubic-bezier(.34,1.56,.64,1), border-color .35s, box-shadow .45s;
+  }
+  .news-card:hover{ transform: translateY(-6px); box-shadow: 0 20px 50px -22px rgba(0,0,0,0.5); }
+  .news-media{ position: relative; height: 170px; overflow: hidden; }
+  .news-media img{
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.3) contrast(1.05) brightness(0.85);
+    transition: transform .8s cubic-bezier(.16,1,.3,1);
+  }
+  .news-card:hover .news-media img{ transform: scale(1.08); }
+  .news-date{
+    position: absolute;
+    top: 14px; left: 14px;
+    display: flex; flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(6,8,14,0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--panel-border);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-mid);
+  }
+  .news-date b{ font-family: var(--font-display); font-size: 1.15rem; color: var(--text-hi); }
+  .news-body{ padding: 22px 24px 24px; }
+  .news-tag{
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .news-body h4{
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    line-height: 1.35;
+    margin: 0 0 10px;
+  }
+  .news-body p{
+    color: var(--text-mid);
+    font-size: 0.87rem;
+    line-height: 1.6;
+    margin: 0 0 18px;
+  }
+  .news-link{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-hi);
+    transition: gap .3s;
+  }
+  .news-card:hover .news-link{ gap: 12px; }
+
+  /* ---------- CTA band ---------- */
+  .cta-band{
+    margin: 4vw 6vw;
+    border-radius: 26px;
+    padding: 60px 40px;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(255,0,127,0.12), rgba(127,0,255,0.12) 50%, rgba(0,240,255,0.1));
+    border: 1px solid var(--panel-border);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-band h2{
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    margin: 0 0 14px;
+  }
+  .cta-band p{ color: var(--text-mid); margin: 0 0 28px; }
+
+  /* ---------- Footer ---------- */
+  footer{
+    position: relative;
+    z-index: 1;
+    padding: 70px 6vw 0;
+    border-top: 1px solid var(--panel-border);
+  }
+  .footer-grid{
+    display: grid;
+    grid-template-columns: 1.3fr 0.8fr 0.8fr 1.1fr;
+    gap: 40px;
+    padding-bottom: 50px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .footer-brand .logo{ margin-bottom: 16px; }
+  .footer-brand p{
+    color: var(--text-mid);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    max-width: 300px;
+    margin: 0 0 22px;
+  }
+  .footer-social{ display: flex; gap: 10px; }
+  .footer-social a{
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--panel-border);
+    color: var(--text-mid);
+    transition: all .3s;
+  }
+  .footer-social a:hover{ color: var(--text-hi); border-color: var(--resp); box-shadow: 0 0 16px var(--resp-glow); transform: translateY(-3px); }
+  .footer-col h5{
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-low);
+    margin: 0 0 20px;
+  }
+  .footer-col ul{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 13px; }
+  .footer-col ul a{
+    color: var(--text-mid);
+    font-size: 0.9rem;
+    transition: color .25s, padding-left .25s;
+  }
+  .footer-col ul a:hover{ color: var(--text-hi); padding-left: 4px; }
+  .footer-newsletter p{
+    color: var(--text-mid);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin: 0 0 18px;
+  }
+  .newsletter-form{ display: flex; gap: 10px; }
+  .newsletter-form input{
+    flex: 1;
+    min-width: 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--panel-border);
+    color: var(--text-hi);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+  }
+  .newsletter-form input::placeholder{ color: var(--text-low); }
+  .newsletter-form input:focus{ outline: none; border-color: var(--resp); box-shadow: 0 0 0 3px var(--resp-glow); }
+  .newsletter-form button{
+    padding: 12px 18px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.86rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--cardio), var(--skeletal));
+    cursor: pointer;
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+    flex-shrink: 0;
+  }
+  .newsletter-form button:hover{ transform: translateY(-2px) scale(1.04); }
+  .newsletter-note{ font-size: 0.74rem; color: var(--text-low); margin-top: 10px; }
+
+  .footer-bottom{
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 26px 0 30px;
+    color: var(--text-low);
+    font-size: 0.82rem;
+  }
+  .footer-bottom a{ color: var(--text-mid); }
+  .footer-bottom a:hover{ color: var(--text-hi); }
+
+  @media (max-width: 920px){
+    .footer-grid{ grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ---------- System Explorer Modal ---------- */
+  .explorer-overlay{
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(6,8,14,0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  .explorer-overlay.open{ opacity: 1; pointer-events: all; }
+
+  .explorer-panel{
+    width: 100%;
+    max-width: 780px;
+    max-height: 86vh;
+    overflow-y: auto;
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--bg-raised), #0c1120);
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 30px 90px -20px rgba(0,0,0,0.6), 0 0 60px -20px var(--exp-glow, var(--cardio-glow));
+    padding: 34px 34px 30px;
+    transform: translateY(24px) scale(0.97);
+    transition: transform .4s cubic-bezier(.16,1,.3,1);
+  }
+  .explorer-overlay.open .explorer-panel{ transform: translateY(0) scale(1); }
+
+  .explorer-head{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 8px;
+  }
+  .explorer-title-row{ display: flex; align-items: center; gap: 16px; }
+  .explorer-icon{
+    width: 56px; height: 56px;
+    border-radius: 15px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    background: color-mix(in srgb, var(--exp-color, var(--cardio)) 16%, transparent);
+    color: var(--exp-color, var(--cardio));
+    flex-shrink: 0;
+  }
+  .explorer-title-row h3{
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    margin: 0 0 4px;
+  }
+  .explorer-title-row span{
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--exp-color, var(--cardio));
+  }
+  .explorer-close{
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--panel-border);
+    color: var(--text-mid);
+    font-size: 1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all .25s;
+  }
+  .explorer-close:hover{ color: #fff; background: rgba(255,255,255,0.08); }
+
+  .explorer-overview{
+    color: var(--text-mid);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin: 18px 0 26px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .explorer-sub-eyebrow{
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-low);
+    margin-bottom: 14px;
+  }
+
+  .part-list{ display: flex; flex-direction: column; gap: 10px; margin-bottom: 26px; }
+  .part-item{
+    border-radius: 14px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--panel-border);
+    overflow: hidden;
+    transition: border-color .3s;
+  }
+  .part-item.open{ border-color: color-mix(in srgb, var(--exp-color, var(--cardio)) 45%, transparent); }
+  .part-head{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 18px;
+    cursor: pointer;
+  }
+  .part-head h5{
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    margin: 0;
+    color: var(--text-hi);
+  }
+  .part-head i.chev{
+    color: var(--exp-color, var(--cardio));
+    transition: transform .3s;
+  }
+  .part-item.open .part-head i.chev{ transform: rotate(180deg); }
+  .part-body{
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .35s ease;
+  }
+  .part-item.open .part-body{ max-height: 220px; }
+  .part-body p{
+    margin: 0;
+    padding: 0 18px 18px;
+    color: var(--text-mid);
+    font-size: 0.86rem;
+    line-height: 1.65;
+  }
+
+  .fact-strip{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .fact-pill{
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--exp-color, var(--cardio)) 12%, transparent);
+    color: var(--exp-color, var(--cardio));
+    border: 1px solid color-mix(in srgb, var(--exp-color, var(--cardio)) 35%, transparent);
+  }
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal{ opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.16,1,.3,1); }
+  .reveal.in{ opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 920px){
+    .hero{ grid-template-columns: 1fr; }
+    nav.links{ display:none; }
+    .menu-toggle{ display: block; }
+    .heart-stage{ height: 360px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+
+  /* ---------- 3D Anatomy Viewer ---------- */
+  #model3d{ padding-top: 6vw; }
+  .viewer-shell{
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+    border-radius: 26px;
+    background: var(--bg-raised);
+    border: 1px solid var(--panel-border);
+    overflow: hidden;
+    box-shadow: 0 30px 80px -40px rgba(0,0,0,0.6);
+  }
+  .viewer-stage{
+    position: relative;
+    height: 560px;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.05), transparent 70%),
+      var(--bg);
+    overflow: hidden;
+  }
+  .viewer-stage canvas{ display:block; width:100% !important; height:100% !important; touch-action: none; }
+  .viewer-loading{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; color: var(--text-mid); font-family: var(--font-mono); font-size: 0.8rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    transition: opacity .5s ease;
+  }
+  .viewer-spinner{
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.12);
+    border-top-color: var(--resp);
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .viewer-tabs{
+    position: absolute; top: 18px; left: 18px; right: 18px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    z-index: 3;
+  }
+  .viewer-tab{
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(6,8,14,0.6);
+    border: 1px solid var(--panel-border);
+    color: var(--text-mid);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: all .25s;
+  }
+  .viewer-tab i{ margin-right: 6px; }
+  .viewer-tab:hover{ color: var(--text-hi); border-color: rgba(255,255,255,0.25); }
+  .viewer-tab.active{
+    color: #fff;
+    background: color-mix(in srgb, var(--tab-color, var(--resp)) 28%, rgba(6,8,14,0.6));
+    border-color: var(--tab-color, var(--resp));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--tab-color, var(--resp)) 45%, transparent);
+  }
+
+  .viewer-hint{
+    position: absolute; bottom: 18px; left: 18px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-low);
+    display: flex; align-items: center; gap: 8px;
+    z-index: 3;
+  }
+
+  .viewer-toolbar{
+    position: absolute; bottom: 18px; right: 18px;
+    display: flex; gap: 8px;
+    z-index: 3;
+  }
+  .viewer-btn{
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(6,8,14,0.6);
+    border: 1px solid var(--panel-border);
+    color: var(--text-mid);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: all .25s;
+  }
+  .viewer-btn:hover{ color: var(--text-hi); border-color: rgba(255,255,255,0.3); }
+  .viewer-btn.active{ color: var(--resp); border-color: var(--resp); box-shadow: 0 0 14px var(--resp-glow); }
+
+  .viewer-info{
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    border-left: 1px solid var(--panel-border);
+  }
+  .viewer-info-head{ display:flex; align-items:center; gap: 12px; }
+  .viewer-info-icon{
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 1.1rem;
+    background: color-mix(in srgb, var(--tab-color, var(--resp)) 16%, transparent);
+    color: var(--tab-color, var(--resp));
+    border: 1px solid color-mix(in srgb, var(--tab-color, var(--resp)) 40%, transparent);
+  }
+  .viewer-info h4{
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    margin: 0 0 2px;
+  }
+  .viewer-info .viewer-tag{
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tab-color, var(--resp));
+  }
+  .viewer-info p{
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--text-mid);
+    margin: 0;
+  }
+  .viewer-facts{ display:flex; flex-wrap:wrap; gap: 8px; }
+  .viewer-info .fact-pill{
+    background: color-mix(in srgb, var(--tab-color, var(--resp)) 12%, transparent);
+    color: var(--tab-color, var(--resp));
+    border-color: color-mix(in srgb, var(--tab-color, var(--resp)) 35%, transparent);
+  }
+
+  @media (max-width: 920px){
+    .viewer-shell{ grid-template-columns: 1fr; }
+    .viewer-stage{ height: 420px; }
+    .viewer-info{ border-left: none; border-top: 1px solid var(--panel-border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<header class="nav">
+  <div class="logo">
+    <span class="pulse-dot"></span>
+    AnatomyVibe
+  </div>
+  <nav class="links">
+    <a href="#hero">Home</a>
+    <a href="#systems">Systems</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#insights">Clinical Facts</a>
+    <a href="#updates">Research</a>
+    <a href="#model3d" class="nav-3d-link"><i class="fa-solid fa-cube"></i> 3D Model</a>
+    <a href="#contact">Get Started</a>
+  </nav>
+  <a href="#systems" class="nav-cta">Launch Explorer</a>
+  <button class="menu-toggle"><i class="fa-solid fa-bars"></i></button>
+</header>
+
+<!-- ============ HERO ============ -->
+<section id="hero" class="hero">
+  <div class="hero-copy animate__animated animate__fadeInLeft">
+    <div class="hero-eyebrow"><i class="fa-solid fa-heart-pulse rx"></i> Interactive Human Systems Lab</div>
+    <h1>
+      Feel the <span class="grad-cardio">rhythm</span>,<br>
+      map the <span class="grad-skeletal">structure</span>,<br>
+      breathe the <span class="grad-resp">signal</span>.
+    </h1>
+    <p class="lede">AnatomyVibe turns the human body into an explorable, living interface — cardiovascular pulses in pink, skeletal & nervous pathways in violet, respiratory & cellular flow in cyan. Built for students, clinicians, and the curious.</p>
+    <div class="hero-ctas">
+      <a href="#systems" class="btn btn-primary"><i class="fa-solid fa-dna"></i> Start Exploring</a>
+      <a href="#insights" class="btn btn-ghost"><i class="fa-solid fa-notes-medical"></i> Clinical Facts</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b class="counter" data-target="12" data-suffix="">0</b><span>Body Systems</span></div>
+      <div class="stat"><b class="counter" data-target="340" data-suffix="+">0</b><span>Structures Mapped</span></div>
+      <div class="stat"><b class="counter" data-target="24" data-suffix="/7">0</b><span>Specialist Access</span></div>
+    </div>
+  </div>
+
+  <div class="heart-stage animate__animated animate__fadeIn animate__delay-1s">
+    <div class="heart-ring r1"></div>
+    <div class="heart-ring r2"></div>
+    <div class="heart-orbit-dot"></div>
+    <div class="heart"></div>
+
+    <div class="pulse-line">
+      <svg viewBox="0 0 340 46" preserveAspectRatio="none">
+        <path d="M0,23 L70,23 L90,4 L110,42 L130,23 L150,23 L165,10 L180,36 L195,23 L340,23"/>
+      </svg>
+    </div>
+
+    <div class="float-chip chip-1"><i class="fa-solid fa-brain"></i> Nervous · Sync</div>
+    <div class="float-chip chip-2"><i class="fa-solid fa-lungs"></i> Resp · 98% O₂</div>
+    <div class="float-chip chip-3"><i class="fa-solid fa-heart"></i> 72 BPM</div>
+  </div>
+</section>
+
+<!-- ============ SYSTEMS DASHBOARD ============ -->
+<section id="systems">
+  <div class="systems-head reveal">
+    <div>
+      <div class="eyebrow">System Dashboard</div>
+      <h2 class="section-title">Six systems. One color-coded map of the body.</h2>
+      <p class="section-sub">Every card is a doorway into a system — tuned to its own color signature so structure, rhythm, and signal are never confused.</p>
+    </div>
+  </div>
+
+  <div class="grid-systems">
+
+    <div class="sys-card c-cardio reveal" data-system="cardiovascular" tabindex="0" role="button" aria-haspopup="dialog">
+      <div class="sys-media"><img src="https://images.unsplash.com/photo-1530026341218-8e3d0b803ca6?q=80&w=600&auto=format&fit=crop" alt="Human heart anatomy model" loading="lazy" /></div>
+      <div class="sys-body">
+        <div class="sys-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+        <h3>Cardiovascular</h3>
+        <p>Heart chambers, valves, and the vascular network — traced live from aorta to capillary bed.</p>
+        <div class="sys-meta"><span>4 chambers · 4 valves</span><span class="explore">Explore <i class="fa-solid fa-arrow-right"></i></span></div>
+      </div>
+    </div>
+
+    <div class="sys-card c-cardio reveal" data-system="muscular" tabindex="0" role="button" aria-haspopup="dialog">
+      <div class="sys-media"><img src="https://images.unsplash.com/photo-1576678927484-cc907957088c?q=80&w=600&auto=format&fit=crop" alt="Weight training equipment representing the muscular system" loading="lazy" /></div>
+      <div class="sys-body">
+        <div class="sys-icon"><i class="fa-solid fa-dumbbell"></i></div>
+        <h3>Muscular</h3>
+        <p>Skeletal, smooth, and cardiac muscle groups with contraction pathways and fiber types.</p>
+        <div class="sys-meta"><span>600+ muscles</span><span class="explore">Explore <i class="fa-solid fa-arrow-right"></i></span></div>
+      </div>
+    </div>
+
+    <div class="sys-card c-skeletal reveal" data-system="skeletal" tabindex="0" role="button" aria-haspopup="dialog">
+      <div class="sys-media"><img src="https://images.unsplash.com/photo-1530210124550-912dc1381cb8?q=80&w=600&auto=format&fit=crop" alt="Human skeleton anatomy model" loading="lazy" /></div>
+      <div class="sys-body">
+        <div class="sys-icon"><i class="fa-solid fa-bone"></i></div>
+        <h3>Skeletal</h3>
+        <p>206 bones, joints, and the marrow within — the load-bearing architecture of the body.</p>
+        <div class="sys-meta"><span>206 bones</span><span class="explore">Explore <i class="fa-solid fa-arrow-right"></i></span></div>
+      </div>
+    </div>
+
+    <div class="sys-card c-skeletal reveal" data-system="nervous" tabindex="0" role="button" aria-haspopup="dialog">
+      <div class="sys-media"><img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?q=80&w=600&auto=format&fit=crop" alt="Human brain anatomy model" loading="lazy" /></div>
+      <div class="sys-body">
+        <div class="sys-icon"><i class="fa-solid fa-brain"></i></div>
+        <h3>Nervous</h3>
+        <p>Central and peripheral pathways — synapse maps, reflex arcs, and cortical regions.</p>
+        <div class="sys-meta"><span>86B neurons</span><span class="explore">Explore <i class="fa-solid fa-arrow-right"></i></span></div>
+      </div>
+    </div>
+
+    <div class="sys-card c-resp reveal" data-system="respiratory" tabindex="0" role="button" aria-haspopup="dialog">
+      <div class="sys-media"><img src="https://images.unsplash.com/photo-1555708982-8645ec9ce3cc?q=80&w=600&auto=format&fit=crop" alt="Human lungs anatomy close-up" loading="lazy" /></div>
+      <div class="sys-body">
+        <div class="sys-icon"><i class="fa-solid fa-lungs"></i></div>
+        <h3>Respiratory</h3>
+        <p>Airway to alveoli — gas exchange animated breath by breath, in real time.</p>
+        <div class="sys-meta"><span>~500M alveoli</span><span class="explore">Explore <i class="fa-solid fa-arrow-right"></i></span></div>
+      </div>
+    </div>
+
+    <div class="sys-card c-resp reveal" data-system="cellular" tabindex="0" role="button" aria-haspopup="dialog">
+      <div class="sys-media"><img src="https://images.unsplash.com/photo-1524684009724-bee13ad8305f?q=80&w=600&auto=format&fit=crop" alt="Cell culture viewed under a microscope" loading="lazy" /></div>
+      <div class="sys-body">
+        <div class="sys-icon"><i class="fa-solid fa-microscope"></i></div>
+        <h3>Cellular</h3>
+        <p>Organelles, membrane transport, and metabolic pathways at microscopic scale.</p>
+        <div class="sys-meta"><span>37T cells</span><span class="explore">Explore <i class="fa-solid fa-arrow-right"></i></span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 3D ANATOMY VIEWER ============ -->
+<section id="model3d">
+  <div class="systems-head reveal">
+    <div>
+      <div class="eyebrow">3D Model Explorer</div>
+      <h2 class="section-title">Rotate it. Zoom in. See it from every angle.</h2>
+      <p class="section-sub">A live, interactive 3D viewer — drag to rotate, scroll to zoom, and switch structures the same way you'd flip through systems above.</p>
+    </div>
+  </div>
+
+  <div class="viewer-shell reveal">
+    <div class="viewer-stage" id="viewerStage">
+      <div class="viewer-loading" id="viewerLoading">
+        <div class="viewer-spinner"></div>
+        <span>Loading 3D engine…</span>
+      </div>
+
+      <div class="viewer-tabs">
+        <button class="viewer-tab" data-model="cardiovascular"><i class="fa-solid fa-heart-pulse"></i>Heart</button>
+        <button class="viewer-tab" data-model="skeletal"><i class="fa-solid fa-bone"></i>Skeleton</button>
+        <button class="viewer-tab" data-model="respiratory"><i class="fa-solid fa-lungs"></i>Lungs</button>
+        <button class="viewer-tab" data-model="nervous"><i class="fa-solid fa-brain"></i>Brain</button>
+        <button class="viewer-tab" data-model="cellular"><i class="fa-solid fa-microscope"></i>Cell</button>
+      </div>
+
+      <div class="viewer-hint"><i class="fa-solid fa-arrows-rotate"></i> Drag to rotate · Scroll to zoom</div>
+
+      <div class="viewer-toolbar">
+        <div class="viewer-btn active" id="btnAutorotate" title="Toggle auto-rotate"><i class="fa-solid fa-rotate"></i></div>
+        <div class="viewer-btn" id="btnWireframe" title="Toggle wireframe"><i class="fa-solid fa-cube"></i></div>
+        <div class="viewer-btn" id="btnReset" title="Reset view"><i class="fa-solid fa-arrows-to-dot"></i></div>
+      </div>
+    </div>
+
+    <div class="viewer-info">
+      <div class="viewer-info-head">
+        <div class="viewer-info-icon" id="viewerInfoIcon"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>
+          <h4 id="viewerInfoTitle">Cardiovascular System</h4>
+          <div class="viewer-tag" id="viewerInfoTag">Circulatory · Pink</div>
+        </div>
+      </div>
+      <p id="viewerInfoDesc">The cardiovascular system moves blood, oxygen, and nutrients around the body using the heart as a pump and a closed network of vessels.</p>
+      <div class="viewer-facts" id="viewerInfoFacts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VISUAL ATLAS / GALLERY ============ -->
+<section id="gallery">
+  <div class="reveal" style="margin-bottom:50px;">
+    <div class="eyebrow">Visual Atlas</div>
+    <h2 class="section-title">Anatomy in focus.</h2>
+    <p class="section-sub">A closer look at the structures and rhythms behind every system — zoom into the detail that the dashboard above only hints at.</p>
+  </div>
+
+  <div class="grid-gallery">
+
+    <div class="gallery-card gallery-tall reveal" style="--gc:var(--skeletal); --gc-glow:var(--skeletal-glow);">
+      <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?q=80&w=800&auto=format&fit=crop" alt="Close-up of human brain anatomy model" loading="lazy" />
+      <div class="gallery-caption">
+        <span class="gallery-tag">Nervous</span>
+        <h4>Neural Networks in Motion</h4>
+        <p>Billions of neurons fire in coordinated patterns every second, translating raw signal into thought, memory, and reflex.</p>
+      </div>
+    </div>
+
+    <div class="gallery-card reveal" style="--gc:var(--cardio); --gc-glow:var(--cardio-glow);">
+      <img src="https://images.unsplash.com/photo-1530026341218-8e3d0b803ca6?q=80&w=800&auto=format&fit=crop" alt="Human heart anatomy model" loading="lazy" />
+      <div class="gallery-caption">
+        <span class="gallery-tag">Cardiovascular</span>
+        <h4>The Body's Tireless Pump</h4>
+        <p>Four chambers, four valves, one relentless rhythm — moving roughly 7,500 liters of blood every single day.</p>
+      </div>
+    </div>
+
+    <div class="gallery-card reveal" style="--gc:var(--resp); --gc-glow:var(--resp-glow);">
+      <img src="https://images.unsplash.com/photo-1524684009724-bee13ad8305f?q=80&w=800&auto=format&fit=crop" alt="Cell culture viewed under a microscope" loading="lazy" />
+      <div class="gallery-caption">
+        <span class="gallery-tag">Cellular</span>
+        <h4>Life at Microscopic Scale</h4>
+        <p>Every one of your ~37 trillion cells runs its own miniature machinery, invisible to the eye but essential to everything above it.</p>
+      </div>
+    </div>
+
+    <div class="gallery-card gallery-tall reveal" style="--gc:var(--resp); --gc-glow:var(--resp-glow);">
+      <img src="https://images.unsplash.com/photo-1555708982-8645ec9ce3cc?q=80&w=800&auto=format&fit=crop" alt="Human lungs anatomy close-up" loading="lazy" />
+      <div class="gallery-caption">
+        <span class="gallery-tag">Respiratory</span>
+        <h4>Breath by Breath</h4>
+        <p>Roughly 500 million alveoli unfold into a gas-exchange surface the size of a tennis court, tucked inside your chest.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ CLINICAL FACTS ============ -->
+<section id="insights">
+  <div class="reveal" style="margin-bottom:50px;">
+    <div class="eyebrow">Clinical Facts</div>
+    <h2 class="section-title">A few things worth knowing about your own body.</h2>
+    <p class="section-sub">Short, accurate facts pulled from each system — for context before you dive into the deep-dive explorer above.</p>
+  </div>
+
+  <div class="grid-team">
+
+    <div class="fact-card reveal" style="--fc:var(--cardio);--fc-glow:var(--cardio-glow);">
+      <div class="fact-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+      <span class="fact-tag">Cardiovascular</span>
+      <h4>~100,000 beats a day</h4>
+      <p>Your heart beats roughly 100,000 times a day, pushing about 7,500 liters of blood through nearly 100,000 km of blood vessels — enough to circle the Earth more than twice.</p>
+    </div>
+
+    <div class="fact-card reveal" style="--fc:var(--cardio);--fc-glow:var(--cardio-glow);">
+      <div class="fact-icon"><i class="fa-solid fa-dumbbell"></i></div>
+      <span class="fact-tag">Muscular</span>
+      <h4>The hardest-working muscle</h4>
+      <p>The heart is technically a muscle that never rests, but among skeletal muscles, the muscles controlling your eyes move more often in a day than any other — tens of thousands of times.</p>
+    </div>
+
+    <div class="fact-card reveal" style="--fc:var(--skeletal);--fc-glow:var(--skeletal-glow);">
+      <div class="fact-icon"><i class="fa-solid fa-bone"></i></div>
+      <span class="fact-tag">Skeletal</span>
+      <h4>Born with more bones than you have now</h4>
+      <p>Babies are born with about 300 bones; many fuse together during growth, leaving adults with 206. Bone tissue also fully renews itself roughly every 10 years.</p>
+    </div>
+
+    <div class="fact-card reveal" style="--fc:var(--skeletal);--fc-glow:var(--skeletal-glow);">
+      <div class="fact-icon"><i class="fa-solid fa-brain"></i></div>
+      <span class="fact-tag">Nervous</span>
+      <h4>Faster than a fiber-optic cable</h4>
+      <p>Nerve signals can travel at over 120 meters per second along myelinated fibers — fast enough for a reflex arc to fire before pain even registers in the brain.</p>
+    </div>
+
+    <div class="fact-card reveal" style="--fc:var(--resp);--fc-glow:var(--resp-glow);">
+      <div class="fact-icon"><i class="fa-solid fa-lungs"></i></div>
+      <span class="fact-tag">Respiratory</span>
+      <h4>A surface area the size of a tennis court</h4>
+      <p>Unfolded, the alveolar surface of both lungs would cover about 70 square meters — roughly the size of a tennis court — all packed into your chest cavity.</p>
+    </div>
+
+    <div class="fact-card reveal" style="--fc:var(--resp);--fc-glow:var(--resp-glow);">
+      <div class="fact-icon"><i class="fa-solid fa-microscope"></i></div>
+      <span class="fact-tag">Cellular</span>
+      <h4>Trillions of tiny power plants</h4>
+      <p>An average adult body contains around 37 trillion cells, and a single liver cell can house over 1,000 mitochondria generating its energy supply.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ RESEARCH FEED / NEWS ============ -->
+<section id="updates">
+  <div class="reveal" style="margin-bottom:50px;">
+    <div class="eyebrow">Research Feed</div>
+    <h2 class="section-title">Latest in human biology.</h2>
+    <p class="section-sub">Recent findings worth knowing, pulled from ongoing research across the systems you just explored.</p>
+  </div>
+
+  <div class="grid-news">
+
+    <article class="news-card reveal">
+      <div class="news-media">
+        <img src="https://images.unsplash.com/photo-1530210124550-912dc1381cb8?q=80&w=700&auto=format&fit=crop" alt="Human skeleton anatomy model" loading="lazy" />
+        <span class="news-date"><b>14</b>Jul</span>
+      </div>
+      <div class="news-body">
+        <span class="news-tag" style="color:var(--skeletal)">Skeletal</span>
+        <h4>Bone Remodeling Turns Out to Be Faster Than Once Thought</h4>
+        <p>New imaging suggests certain load-bearing regions of bone tissue turn over on a shorter cycle than the commonly cited 10-year average.</p>
+        <a href="#insights" class="news-link">Read insight <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+
+    <article class="news-card reveal">
+      <div class="news-media">
+        <img src="https://images.unsplash.com/photo-1576678927484-cc907957088c?q=80&w=700&auto=format&fit=crop" alt="Weight training equipment representing the muscular system" loading="lazy" />
+        <span class="news-date"><b>08</b>Jul</span>
+      </div>
+      <div class="news-body">
+        <span class="news-tag" style="color:var(--cardio)">Muscular</span>
+        <h4>Fast-Twitch Fiber Ratio Linked to Explosive Strength Gains</h4>
+        <p>Researchers are refining how individual variation in muscle fiber composition predicts response to resistance training.</p>
+        <a href="#insights" class="news-link">Read insight <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+
+    <article class="news-card reveal">
+      <div class="news-media">
+        <img src="https://images.unsplash.com/photo-1530026341218-8e3d0b803ca6?q=80&w=700&auto=format&fit=crop" alt="Human heart anatomy model" loading="lazy" />
+        <span class="news-date"><b>02</b>Jul</span>
+      </div>
+      <div class="news-body">
+        <span class="news-tag" style="color:var(--resp)">Cardiovascular</span>
+        <h4>Wearables Now Track Heart Rate Variability in Real Time</h4>
+        <p>Consumer devices are getting close enough to clinical accuracy to flag early signs of cardiovascular stress before symptoms appear.</p>
+        <a href="#insights" class="news-link">Read insight <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ CTA BAND ============ -->
+<section id="contact">
+  <div class="cta-band reveal">
+    <h2>Ready to see the body differently?</h2>
+    <p>No signup required to browse — create a free account to save your progress across systems.</p>
+    <a href="#hero" class="btn btn-primary"><i class="fa-solid fa-rocket"></i> Enter AnatomyVibe</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo"><span class="pulse-dot"></span> AnatomyVibe</div>
+      <p>An interactive human systems lab — turning cardiovascular, skeletal, nervous, respiratory, and cellular anatomy into an explorable, living interface.</p>
+      <div class="footer-social">
+        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" aria-label="X / Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h5>Explore</h5>
+      <ul>
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#systems">Systems Dashboard</a></li>
+        <li><a href="#gallery">Visual Atlas</a></li>
+        <li><a href="#insights">Clinical Facts</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Systems</h5>
+      <ul>
+        <li><a href="#systems" data-system-link="cardiovascular">Cardiovascular</a></li>
+        <li><a href="#systems" data-system-link="skeletal">Skeletal</a></li>
+        <li><a href="#systems" data-system-link="nervous">Nervous</a></li>
+        <li><a href="#systems" data-system-link="respiratory">Respiratory</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col footer-newsletter">
+      <h5>Stay in the Loop</h5>
+      <p>Get new clinical facts and system deep-dives dropped straight in your inbox.</p>
+      <form class="newsletter-form" onsubmit="event.preventDefault(); this.querySelector('button').innerHTML='<i class=\'fa-solid fa-check\'></i> Subscribed'; this.querySelector('input').value='';">
+        <input type="email" placeholder="you@email.com" required />
+        <button type="submit">Subscribe</button>
+      </form>
+      <div class="newsletter-note">No spam — just anatomy, occasionally.</div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 AnatomyVibe. Designed &amp; developed by AYESHA BIBI — DPT-26S-1198.</span>
+    <span><a href="#hero">Back to top ↑</a></span>
+  </div>
+</footer>
+
+
+<!-- ============ SYSTEM EXPLORER MODAL ============ -->
+<div class="explorer-overlay" id="explorerOverlay">
+  <div class="explorer-panel" id="explorerPanel" role="dialog" aria-modal="true">
+    <div class="explorer-head">
+      <div class="explorer-title-row">
+        <div class="explorer-icon" id="expIcon"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div>
+          <h3 id="expTitle">System</h3>
+          <span id="expTag">Category</span>
+        </div>
+      </div>
+      <button class="explorer-close" id="expClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p class="explorer-overview" id="expOverview">Overview text.</p>
+    <div class="explorer-sub-eyebrow">Structures — click to expand</div>
+    <div class="part-list" id="expParts"></div>
+    <div class="explorer-sub-eyebrow">Quick facts</div>
+    <div class="fact-strip" id="expFacts"></div>
+  </div>
+</div>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el=>io.observe(el));
+
+  // Stagger system cards
+  document.querySelectorAll('.grid-systems .sys-card').forEach((card, i)=>{
+    card.style.transitionDelay = (i * 70) + 'ms';
+  });
+  document.querySelectorAll('.grid-team .fact-card').forEach((card, i)=>{
+    card.style.transitionDelay = (i * 80) + 'ms';
+  });
+  document.querySelectorAll('.grid-gallery .gallery-card').forEach((card, i)=>{
+    card.style.transitionDelay = (i * 90) + 'ms';
+  });
+  document.querySelectorAll('.grid-news .news-card').forEach((card, i)=>{
+    card.style.transitionDelay = (i * 90) + 'ms';
+  });
+
+  // ---------- Animated count-up stats ----------
+  function animateCounter(el){
+    const target = parseInt(el.dataset.target, 10) || 0;
+    const suffix = el.dataset.suffix || '';
+    const duration = 1400;
+    const start = performance.now();
+    function tick(now){
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(eased * target) + suffix;
+      if(progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  const counters = document.querySelectorAll('.counter');
+  const counterIO = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        animateCounter(entry.target);
+        counterIO.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  counters.forEach(c=>counterIO.observe(c));
+
+  // ---------- System Explorer data ----------
+  const systemsData = {
+    cardiovascular: {
+      title: 'Cardiovascular System',
+      tag: 'Circulatory · Pink',
+      icon: 'fa-heart-pulse',
+      color: 'var(--cardio)',
+      glow: 'var(--cardio-glow)',
+      overview: 'The cardiovascular system moves blood, oxygen, and nutrients around the body using the heart as a pump and a closed network of vessels. It completes roughly one full circuit of the body in under a minute.',
+      parts: [
+        { name: 'Right Atrium & Right Ventricle', desc: 'Receive deoxygenated blood from the body via the vena cava and pump it to the lungs through the pulmonary artery for gas exchange.' },
+        { name: 'Left Atrium & Left Ventricle', desc: 'Receive oxygenated blood from the lungs and pump it out through the aorta to the rest of the body — the left ventricle wall is the thickest chamber.' },
+        { name: 'Heart Valves', desc: 'Tricuspid, pulmonary, mitral, and aortic valves open and close in sequence to keep blood flowing in one direction and prevent backflow.' },
+        { name: 'Coronary Arteries', desc: 'A small network of vessels that supplies the heart muscle itself with oxygenated blood; blockages here cause heart attacks.' },
+        { name: 'Aorta & Vena Cava', desc: 'The aorta is the largest artery, carrying blood away from the heart; the vena cava is the largest vein, returning blood to it.' }
+      ],
+      facts: ['~5 L blood/min at rest', '60–100 bpm resting rate', '~100,000 km of vessels']
+    },
+    muscular: {
+      title: 'Muscular System',
+      tag: 'Movement · Pink',
+      icon: 'fa-dumbbell',
+      color: 'var(--cardio)',
+      glow: 'var(--cardio-glow)',
+      overview: 'Muscle tissue generates the force behind movement, posture, and circulation itself. The body relies on three distinct muscle types, each built for a different kind of work.',
+      parts: [
+        { name: 'Skeletal Muscle', desc: 'Voluntary, striated muscle attached to bone by tendons — responsible for posture and deliberate movement like walking or lifting.' },
+        { name: 'Smooth Muscle', desc: 'Involuntary muscle lining organs and vessels, controlling processes like digestion and blood vessel diameter without conscious input.' },
+        { name: 'Cardiac Muscle', desc: 'Found only in the heart wall, this striated but involuntary muscle contracts rhythmically without needing external nerve signals to start.' },
+        { name: 'Tendons & Fascia', desc: 'Tendons anchor muscle to bone; fascia is the connective sheath wrapping muscle groups, transmitting force and enabling smooth gliding between layers.' },
+        { name: 'Major Muscle Groups', desc: 'Quadriceps, hamstrings, biceps, triceps, deltoids, and the core group work together to stabilize joints and drive large-scale movement.' }
+      ],
+      facts: ['600+ named muscles', '~40% of body weight', 'Slow vs fast-twitch fibers']
+    },
+    skeletal: {
+      title: 'Skeletal System',
+      tag: 'Structure · Violet',
+      icon: 'fa-bone',
+      color: 'var(--skeletal)',
+      glow: 'var(--skeletal-glow)',
+      overview: 'The skeleton provides structural support, protects internal organs, anchors muscles for movement, and manufactures blood cells inside marrow — all from living, constantly-remodeling tissue.',
+      parts: [
+        { name: 'Axial Skeleton', desc: 'The skull, vertebral column, and rib cage — 80 bones that protect the brain, spinal cord, heart, and lungs along the body\'s central axis.' },
+        { name: 'Appendicular Skeleton', desc: 'The remaining 126 bones: arms, legs, hands, feet, and the pelvic and shoulder girdles that connect limbs to the axial skeleton.' },
+        { name: 'Joints', desc: 'Hinge, ball-and-socket, pivot, and gliding joints determine range of motion — the shoulder and hip are the body\'s two ball-and-socket joints.' },
+        { name: 'Bone Marrow', desc: 'Red marrow inside certain bones produces red blood cells, white blood cells, and platelets throughout life.' },
+        { name: 'Cartilage', desc: 'Flexible connective tissue cushioning joints and giving shape to structures like the ear and nose, with no direct blood supply of its own.' }
+      ],
+      facts: ['206 bones (adult)', '~300 bones at birth', 'Fully remodels ~every 10 yrs']
+    },
+    nervous: {
+      title: 'Nervous System',
+      tag: 'Signaling · Violet',
+      icon: 'fa-brain',
+      color: 'var(--skeletal)',
+      glow: 'var(--skeletal-glow)',
+      overview: 'The nervous system carries electrical and chemical signals between the brain, spinal cord, and every part of the body, coordinating everything from reflexes to conscious thought.',
+      parts: [
+        { name: 'Cerebrum', desc: 'The largest brain region, divided into lobes handling reasoning, language, voluntary movement, and sensory processing.' },
+        { name: 'Cerebellum', desc: 'Sits below the cerebrum and fine-tunes balance, coordination, and precision of movement.' },
+        { name: 'Brainstem', desc: 'Controls involuntary functions like breathing, heart rate, and blood pressure — damage here is immediately life-threatening.' },
+        { name: 'Spinal Cord', desc: 'A bundle of nerve fibers running through the vertebral column, relaying signals between the brain and body and driving reflex arcs directly.' },
+        { name: 'Peripheral Nerves', desc: '12 cranial nerves and 31 pairs of spinal nerves branch out to connect the central nervous system to muscles, skin, and organs.' }
+      ],
+      facts: ['~86 billion neurons', '120 m/s signal speed', '12 cranial nerve pairs']
+    },
+    respiratory: {
+      title: 'Respiratory System',
+      tag: 'Gas Exchange · Cyan',
+      icon: 'fa-lungs',
+      color: 'var(--resp)',
+      glow: 'var(--resp-glow)',
+      overview: 'The respiratory system draws oxygen into the body and removes carbon dioxide, using a branching airway that ends in millions of microscopic air sacs.',
+      parts: [
+        { name: 'Nasal Cavity & Pharynx', desc: 'Filter, warm, and humidify incoming air before it continues toward the lungs, and route it away from the swallowing pathway.' },
+        { name: 'Larynx & Trachea', desc: 'The larynx houses the vocal cords; the trachea is a cartilage-ringed tube carrying air down into the chest before splitting into bronchi.' },
+        { name: 'Bronchi & Bronchioles', desc: 'The trachea branches into two bronchi, then repeatedly into smaller bronchioles, forming the lungs\' internal airway tree.' },
+        { name: 'Alveoli', desc: 'Tiny, thin-walled air sacs at the end of the airway tree where oxygen and carbon dioxide actually cross into and out of the bloodstream.' },
+        { name: 'Diaphragm', desc: 'The primary muscle of breathing; it contracts downward to expand the chest cavity and draw air in.' }
+      ],
+      facts: ['~500 million alveoli', '~70 m² gas-exchange area', '12–20 breaths/min at rest']
+    },
+    cellular: {
+      title: 'Cellular System',
+      tag: 'Microscopic · Cyan',
+      icon: 'fa-microscope',
+      color: 'var(--resp)',
+      glow: 'var(--resp-glow)',
+      overview: 'Cells are the basic structural and functional unit of the body. Each one runs its own internal machinery — organelles — to generate energy, build proteins, and manage waste.',
+      parts: [
+        { name: 'Nucleus', desc: 'Houses the cell\'s DNA and controls gene expression, acting as the command center for nearly all cellular activity.' },
+        { name: 'Mitochondria', desc: 'Generate ATP, the cell\'s energy currency, through cellular respiration — often called the "powerhouse" of the cell.' },
+        { name: 'Endoplasmic Reticulum', desc: 'A membrane network that builds proteins (rough ER) and lipids (smooth ER) for use inside and outside the cell.' },
+        { name: 'Golgi Apparatus', desc: 'Modifies, sorts, and packages proteins from the ER into vesicles for delivery to their final destination.' },
+        { name: 'Cell Membrane', desc: 'A selectively permeable lipid bilayer that controls what enters and exits the cell, maintaining its internal environment.' }
+      ],
+      facts: ['~37 trillion cells', '1,000+ mitochondria/liver cell', 'Membrane ~5nm thick']
+    }
+  };
+
+  const overlay = document.getElementById('explorerOverlay');
+  const panel = document.getElementById('explorerPanel');
+  const expIcon = document.getElementById('expIcon');
+  const expTitle = document.getElementById('expTitle');
+  const expTag = document.getElementById('expTag');
+  const expOverview = document.getElementById('expOverview');
+  const expParts = document.getElementById('expParts');
+  const expFacts = document.getElementById('expFacts');
+  const expClose = document.getElementById('expClose');
+
+  function openExplorer(key){
+    const data = systemsData[key];
+    if(!data) return;
+
+    panel.style.setProperty('--exp-color', data.color);
+    panel.style.setProperty('--exp-glow', data.glow);
+    expIcon.innerHTML = `<i class="fa-solid ${data.icon}"></i>`;
+    expTitle.textContent = data.title;
+    expTag.textContent = data.tag;
+    expOverview.textContent = data.overview;
+
+    expParts.innerHTML = data.parts.map((p, i) => `
+      <div class="part-item" data-idx="${i}">
+        <div class="part-head">
+          <h5>${p.name}</h5>
+          <i class="fa-solid fa-chevron-down chev"></i>
+        </div>
+        <div class="part-body"><p>${p.desc}</p></div>
+      </div>
+    `).join('');
+
+    expFacts.innerHTML = data.facts.map(f => `<span class="fact-pill">${f}</span>`).join('');
+
+    expParts.querySelectorAll('.part-item').forEach(item=>{
+      item.querySelector('.part-head').addEventListener('click', ()=>{
+        item.classList.toggle('open');
+      });
+    });
+    // Open the first structure by default so users immediately see the pattern
+    expParts.querySelector('.part-item')?.classList.add('open');
+
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeExplorer(){
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.sys-card').forEach(card=>{
+    card.addEventListener('click', ()=> openExplorer(card.dataset.system));
+    card.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        openExplorer(card.dataset.system);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-system-link]').forEach(link=>{
+    link.addEventListener('click', (e)=>{
+      e.preventDefault();
+      document.querySelector('#systems').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(()=> openExplorer(link.dataset.systemLink), 500);
+    });
+  });
+
+  expClose.addEventListener('click', closeExplorer);
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeExplorer(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeExplorer(); });
+</script>
+
+<!-- ============ 3D ANATOMY VIEWER ENGINE ============ -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const viewerData = {
+  cardiovascular: {
+    title: 'Cardiovascular System', tag: 'Circulatory · Pink', icon: 'fa-heart-pulse', color: '#ff007f',
+    desc: 'The cardiovascular system moves blood, oxygen, and nutrients around the body using the heart as a pump and a closed network of vessels.',
+    facts: ['~5 L blood/min at rest', '60–100 bpm resting rate', '4 chambers · 4 valves']
+  },
+  skeletal: {
+    title: 'Skeletal System', tag: 'Structure · Violet', icon: 'fa-bone', color: '#7f00ff',
+    desc: 'The skeleton provides structural support, protects internal organs, anchors muscles for movement, and manufactures blood cells inside marrow.',
+    facts: ['206 bones (adult)', '~300 bones at birth', 'Fully remodels ~every 10 yrs']
+  },
+  respiratory: {
+    title: 'Respiratory System', tag: 'Gas Exchange · Cyan', icon: 'fa-lungs', color: '#00f0ff',
+    desc: 'The respiratory system draws oxygen into the body and removes carbon dioxide, using a branching airway that ends in millions of microscopic air sacs.',
+    facts: ['~500 million alveoli', '~70 m² gas-exchange area', '12–20 breaths/min at rest']
+  },
+  nervous: {
+    title: 'Nervous System', tag: 'Signaling · Violet', icon: 'fa-brain', color: '#7f00ff',
+    desc: 'The nervous system carries electrical and chemical signals between the brain, spinal cord, and every part of the body.',
+    facts: ['~86 billion neurons', '120 m/s signal speed', '12 cranial nerve pairs']
+  },
+  cellular: {
+    title: 'Cellular System', tag: 'Microscopic · Cyan', icon: 'fa-microscope', color: '#00f0ff',
+    desc: 'Cells are the basic structural and functional unit of the body, each running its own internal machinery to generate energy and build proteins.',
+    facts: ['~37 trillion cells', '1,000+ mitochondria/liver cell', 'Membrane ~5nm thick']
+  }
+};
+
+const stage = document.getElementById('viewerStage');
+const loadingEl = document.getElementById('viewerLoading');
+
+let renderer, scene, camera, controls;
+let wireframeOn = false;
+const groups = {};
+const clock = new THREE.Clock();
+
+function mesh(geo, color, opts = {}){
+  const mat = new THREE.MeshStandardMaterial({
+    color, roughness: opts.roughness ?? 0.45, metalness: opts.metalness ?? 0.08,
+    emissive: opts.emissive ?? color, emissiveIntensity: opts.emissiveIntensity ?? 0.12,
+    transparent: !!opts.transparent, opacity: opts.opacity ?? 1, wireframe: opts.wireframe ?? false,
+    side: opts.side ?? THREE.FrontSide
+  });
+  const m = new THREE.Mesh(geo, mat);
+  if(opts.pos) m.position.set(...opts.pos);
+  if(opts.scale) m.scale.set(...opts.scale);
+  if(opts.rot) m.rotation.set(...opts.rot);
+  return m;
+}
+
+function tubeBetween(points, radius, color, opts = {}){
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  const geo = new THREE.TubeGeometry(curve, 24, radius, 8, false);
+  return mesh(geo, color, opts);
+}
+
+/* ---------- Heart ---------- */
+function buildHeart(){
+  const g = new THREE.Group();
+  const pink = 0xff2f7f;
+  g.add(mesh(new THREE.SphereGeometry(1.05, 32, 32), pink, { pos:[-0.5,0.35,0], scale:[1,1.25,0.9] }));
+  g.add(mesh(new THREE.SphereGeometry(0.92, 32, 32), pink, { pos:[0.55,0.4,0.12], scale:[1,1.15,0.85] }));
+  g.add(mesh(new THREE.ConeGeometry(0.6, 1.5, 28), pink, { pos:[0.05,-1.15,0], rot:[Math.PI,0,0.1] }));
+  g.add(tubeBetween([[0,1.3,0],[0.3,1.9,-0.1],[0.9,1.85,-0.2],[1.1,1.3,-0.15]], 0.16, 0xff6fa8, { emissiveIntensity: 0.2 }));
+  g.add(tubeBetween([[-0.4,1.4,0.1],[-0.7,1.9,0.15],[-0.9,1.6,0.2]], 0.13, 0xff88b8, { emissiveIntensity: 0.2 }));
+  g.userData.pulse = true;
+  return g;
+}
+
+/* ---------- Skeleton ---------- */
+function buildSkeleton(){
+  const g = new THREE.Group();
+  const bone = 0xe8dcff;
+  g.add(mesh(new THREE.SphereGeometry(0.5, 24, 24), bone, { pos:[0,3.2,0] }));
+  g.add(mesh(new THREE.BoxGeometry(0.4,0.2,0.35), bone, { pos:[0,2.85,0.15] }));
+  const spine = new THREE.CylinderGeometry(0.09,0.09,3,10);
+  g.add(mesh(spine, bone, { pos:[0,1.6,0] }));
+  for(let i=0;i<4;i++){
+    const rib = new THREE.TorusGeometry(0.65, 0.05, 8, 24, Math.PI*1.3);
+    const r = mesh(rib, bone, { pos:[0, 2.5 - i*0.32, -0.3], rot:[Math.PI/2, 0, Math.PI*0.85] });
+    g.add(r);
+  }
+  g.add(mesh(new THREE.TorusGeometry(0.55,0.14,12,24), bone, { pos:[0,0.15,0], scale:[1,0.6,1], rot:[Math.PI/2,0,0] }));
+  const limb = (side, isArm) => {
+    const grp = new THREE.Group();
+    const upperLen = isArm ? 1.0 : 1.15, lowerLen = isArm ? 0.95 : 1.1;
+    const upper = mesh(new THREE.CylinderGeometry(0.1,0.09,upperLen,10), bone, { pos:[0,-upperLen/2,0] });
+    const joint = mesh(new THREE.SphereGeometry(0.11,16,16), bone, { pos:[0,-upperLen,0] });
+    const lower = mesh(new THREE.CylinderGeometry(0.09,0.07,lowerLen,10), bone, { pos:[0,-upperLen-lowerLen/2,0] });
+    const end = mesh(new THREE.SphereGeometry(0.13,16,16), bone, { pos:[0,-upperLen-lowerLen,0] });
+    grp.add(upper, joint, lower, end);
+    grp.position.set(side * (isArm ? 0.85 : 0.35), isArm ? 2.6 : 0.05, 0);
+    if(!isArm) grp.rotation.z = 0; 
+    return grp;
+  };
+  g.add(limb(-1, true), limb(1, true), limb(-1, false), limb(1, false));
+  return g;
+}
+
+/* ---------- Lungs ---------- */
+function buildLungs(){
+  const g = new THREE.Group();
+  const cyan = 0x1de6ff;
+  const opts = { transparent:true, opacity:0.88, roughness:0.35, emissiveIntensity:0.15 };
+  g.add(mesh(new THREE.SphereGeometry(0.85,28,28), cyan, { pos:[-0.75,-0.1,0], scale:[0.85,1.5,0.7], ...opts }));
+  g.add(mesh(new THREE.SphereGeometry(0.95,28,28), cyan, { pos:[0.78,-0.1,0], scale:[0.9,1.6,0.75], ...opts }));
+  g.add(mesh(new THREE.CylinderGeometry(0.16,0.18,1.3,14), 0xbdfaff, { pos:[0,1.35,0], emissiveIntensity:0.1 }));
+  g.add(tubeBetween([[0,0.75,0],[-0.35,0.4,0],[-0.6,0.1,0]], 0.09, 0xbdfaff, { emissiveIntensity:0.12 }));
+  g.add(tubeBetween([[0,0.75,0],[0.35,0.4,0],[0.62,0.1,0]], 0.09, 0xbdfaff, { emissiveIntensity:0.12 }));
+  return g;
+}
+
+/* ---------- Brain ---------- */
+function buildBrain(){
+  const g = new THREE.Group();
+  const violet = 0x9b5bff;
+  const geo = new THREE.IcosahedronGeometry(1.15, 4);
+  const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){
+    v.fromBufferAttribute(pos, i);
+    const n = 0.06*Math.sin(v.x*6)+0.05*Math.sin(v.y*7+1.3)+0.05*Math.sin(v.z*6.5+2.1);
+    v.multiplyScalar(1 + n);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  const brain = mesh(geo, violet, { scale:[1,0.88,1.05], emissiveIntensity:0.16, roughness:0.55 });
+  g.add(brain);
+  g.add(mesh(new THREE.BoxGeometry(0.04,1.6,2.2), 0x2a1140, { pos:[0,0.1,0], emissiveIntensity:0 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.22,0.28,0.8,14), violet, { pos:[0,-1.25,0.1], emissiveIntensity:0.1 }));
+  return g;
+}
+
+/* ---------- Cell ---------- */
+function buildCell(){
+  const g = new THREE.Group();
+  const cyan = 0x1de6ff;
+  g.add(mesh(new THREE.SphereGeometry(1.5,32,32), cyan, { transparent:true, opacity:0.16, roughness:0.2, side: THREE.DoubleSide, emissiveIntensity:0.08 }));
+  g.add(mesh(new THREE.SphereGeometry(1.5,20,20), cyan, { wireframe:true, transparent:true, opacity:0.35, emissiveIntensity:0.1 }));
+  g.add(mesh(new THREE.SphereGeometry(0.55,24,24), 0x9b5bff, { pos:[0.2,0.15,0.1], emissiveIntensity:0.18 }));
+  const seeds = [[-0.8,0.5,0.3],[0.7,-0.6,0.4],[-0.5,-0.7,-0.5],[0.9,0.6,-0.3],[-0.9,-0.1,0.6],[0.2,0.9,0.5]];
+  seeds.forEach((p,i)=>{
+    g.add(mesh(new THREE.SphereGeometry(0.16,14,14), 0xff2f7f, { pos:p, scale:[1,0.6,0.6], rot:[i,i*0.7,0], emissiveIntensity:0.2 }));
+  });
+  return g;
+}
+
+function init(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(45, w/h, 0.1, 100);
+  camera.position.set(0, 0.4, 6.5);
+
+  renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(w, h);
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 1.3;
+  controls.enablePan = false;
+  controls.minDistance = 3;
+  controls.maxDistance = 13;
+  controls.target.set(0, 0.2, 0);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1030, 0.9));
+  const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+  dir.position.set(4, 6, 5);
+  scene.add(dir);
+  const pink = new THREE.PointLight(0xff007f, 1.1, 12); pink.position.set(-4,2,3); scene.add(pink);
+  const violet = new THREE.PointLight(0x7f00ff, 1.1, 12); violet.position.set(4,-2,-3); scene.add(violet);
+  const cyan = new THREE.PointLight(0x00f0ff, 0.8, 12); cyan.position.set(0,4,-4); scene.add(cyan);
+
+  groups.cardiovascular = buildHeart();
+  groups.skeletal = buildSkeleton();
+  groups.respiratory = buildLungs();
+  groups.nervous = buildBrain();
+  groups.cellular = buildCell();
+  groups.skeletal.position.y = -1.6;
+  groups.skeletal.scale.set(0.62, 0.62, 0.62);
+
+  Object.entries(groups).forEach(([key, grp]) => { grp.visible = (key === 'cardiovascular'); scene.add(grp); });
+
+  window.addEventListener('resize', onResize);
+  animate();
+  loadingEl.style.opacity = '0';
+  setTimeout(()=> loadingEl.style.display='none', 500);
+}
+
+function onResize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  const heart = groups.cardiovascular;
+  if(heart && heart.visible){
+    const s = 1 + Math.sin(t*3.2) * 0.035;
+    heart.scale.set(s, s, s);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+function setActive(key){
+  Object.entries(groups).forEach(([k, grp]) => grp.visible = (k === key));
+  document.querySelectorAll('.viewer-tab').forEach(btn=>{
+    const active = btn.dataset.model === key;
+    btn.classList.toggle('active', active);
+    if(active) btn.style.setProperty('--tab-color', viewerData[key].color);
+  });
+  document.querySelector('.viewer-info').style.setProperty('--tab-color', viewerData[key].color);
+  const d = viewerData[key];
+  document.getElementById('viewerInfoIcon').innerHTML = `<i class="fa-solid ${d.icon}"></i>`;
+  document.getElementById('viewerInfoTitle').textContent = d.title;
+  document.getElementById('viewerInfoTag').textContent = d.tag;
+  document.getElementById('viewerInfoDesc').textContent = d.desc;
+  document.getElementById('viewerInfoFacts').innerHTML = d.facts.map(f => `<span class="fact-pill">${f}</span>`).join('');
+  controls.target.set(0, key === 'skeletal' ? -0.3 : 0.2, 0);
+}
+
+document.querySelectorAll('.viewer-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=> setActive(btn.dataset.model));
+});
+
+document.getElementById('btnAutorotate').addEventListener('click', function(){
+  controls.autoRotate = !controls.autoRotate;
+  this.classList.toggle('active', controls.autoRotate);
+});
+document.getElementById('btnWireframe').addEventListener('click', function(){
+  wireframeOn = !wireframeOn;
+  this.classList.toggle('active', wireframeOn);
+  Object.values(groups).forEach(grp=>{
+    grp.traverse(o=>{ if(o.isMesh) o.material.wireframe = wireframeOn; });
+  });
+});
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  camera.position.set(0, 0.4, 6.5);
+  controls.target.set(0, 0.2, 0);
+  controls.update();
+});
+
+init();
+setActive('cardiovascular');
+</script>
+
+</body>
+</html>
